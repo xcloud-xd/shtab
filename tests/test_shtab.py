@@ -1256,3 +1256,24 @@ def test_quote_prog(shell):
         assert "CommandName 'tool; echo INJECTED'" in completion
     else:
         raise KeyError("unknown shell")
+
+
+@fix_shell
+def test_compdef(shell):
+    parser = ArgumentParser(prog="prog")
+    completion = complete(parser, shell, compdef="prog -P prog[0-9.]#")
+    if shell == 'zsh':
+        assert completion.startswith("#compdef prog -P prog[0-9.]#")
+        assert "compdef _shtab_prog prog -P prog[0-9.]#" in completion
+    else:
+        assert "prog[0-9.]#" not in completion
+
+
+def test_add_argument_to_compdef(capsys):
+    parser = ArgumentParser(prog="prog")
+    shtab.add_argument_to(parser, compdef="prog -P prog[0-9.]#")
+    with pytest.raises(SystemExit) as exc:
+        parser.parse_args(['--print-completion', 'zsh'])
+    assert exc.type is SystemExit and exc.value.code == 0
+    captured = capsys.readouterr()
+    assert captured.out.rstrip() == complete(parser, 'zsh', compdef="prog -P prog[0-9.]#").rstrip()
