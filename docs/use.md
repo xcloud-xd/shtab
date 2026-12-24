@@ -220,12 +220,14 @@ Add direct support to scripts for a little more configurability:
 
 === "argparse"
 
-    ```{.py title="pathcomplete.py" linenums="1" hl_lines="5 7 8 10 13"}
+    ```{.py title="pathcomplete.py" linenums="1" hl_lines="5 9 10 12 15"}
     #!/usr/bin/env python
     import argparse, shtab
 
     parser = argparse.ArgumentParser(prog="pathcomplete")
     shtab.add_argument_to(parser, ["-s", "--print-completion"])  # magic!
+    # zsh-only: custom `#compdef` header (e.g. also complete `pathcomplete3`)
+    shtab.add_argument_to(parser, compdef="pathcomplete -P pathcomplete[0-9.]#")
     # file & directory tab complete
     parser.add_argument("file", nargs="?").complete = shtab.FILE
     parser.add_argument("--dir", default=".").complete = shtab.DIRECTORY
